@@ -1,0 +1,1470 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08090d">
+<title>ForgeAI — Professional Website Builder</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+:root {
+    --bg: #08090d;
+    --panel: #111217;
+    --panel2: #181a21;
+    --border: #292b35;
+    --purple: #8b5cf6;
+    --purple2: #713cf2;
+    --text: #ffffff;
+    --muted: #999ba8;
+    --green: #68dda0;
+    --red: #ff7777;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, Arial, sans-serif;
+}
+
+button, input, textarea, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+header {
+    height: 66px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0d0e13;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.logo span {
+    color: var(--purple);
+}
+
+.badge {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.wrap {
+    max-width: 1550px;
+    margin: auto;
+    padding: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 370px minmax(0, 1fr);
+    gap: 18px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    min-width: 0;
+}
+
+h2 {
+    margin: 0 0 16px;
+    font-size: 20px;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    color: #aaa;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+input, textarea, select {
+    width: 100%;
+    background: var(--panel2);
+    color: white;
+    border: 1px solid #30323d;
+    border-radius: 10px;
+    padding: 12px;
+    outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: var(--purple);
+}
+
+textarea {
+    resize: vertical;
+    line-height: 1.6;
+}
+
+#prompt {
+    height: 250px;
+    font-size: 13px;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+}
+
+.row input {
+    min-width: 0;
+}
+
+.btn {
+    border: 1px solid #343641;
+    background: #22242d;
+    color: white;
+    border-radius: 9px;
+    padding: 10px 13px;
+    font-weight: 700;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.btn:hover {
+    border-color: var(--purple);
+    background: #292b36;
+}
+
+.btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.primary {
+    width: 100%;
+    margin-top: 14px;
+    border: 0;
+    border-radius: 10px;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--purple2), #9b5cff);
+    color: white;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.primary:hover {
+    filter: brightness(1.12);
+}
+
+.primary:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.status {
+    min-height: 23px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.ok {
+    color: var(--green);
+}
+
+.err {
+    color: var(--red);
+}
+
+.small {
+    margin-top: 12px;
+    color: #777;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.actions .btn:last-child {
+    grid-column: 1 / -1;
+}
+
+/* PREVIEW */
+
+.previewHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.previewHead h2 {
+    margin: 0;
+}
+
+.previewActions {
+    display: flex;
+    gap: 7px;
+}
+
+.deviceTabs {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-bottom: 12px;
+    padding: 6px;
+    background: #0b0c10;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.device {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #999;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.device.active {
+    background: var(--purple2);
+    color: white;
+}
+
+.previewArea {
+    width: 100%;
+    min-height: 700px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: auto;
+    background: radial-gradient(circle at top, #242631, #08090d 70%);
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #30323d;
+}
+
+.previewDevice {
+    width: 100%;
+    height: 670px;
+    flex-shrink: 0;
+    background: white;
+    border-radius: 7px;
+    overflow: hidden;
+    box-shadow: 0 15px 50px rgba(0,0,0,.4);
+    transition: width .3s ease;
+}
+
+#preview {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: none;
+    background: white;
+}
+
+.empty {
+    width: 100%;
+    height: 670px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    color: #777;
+    padding: 25px;
+}
+
+.emptyIcon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.empty b {
+    font-size: 19px;
+    color: #ddd;
+}
+
+.empty p {
+    max-width: 400px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* FILE EDITOR */
+
+.code {
+    margin-top: 18px;
+}
+
+.codeHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.codeHead h2 {
+    margin: 0;
+}
+
+.fileTabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.fileTab {
+    background: #1c1e27;
+    border: 1px solid var(--border);
+    color: #aaa;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.fileTab.active {
+    color: white;
+    background: #392568;
+    border-color: var(--purple);
+}
+
+pre {
+    margin: 0;
+    padding: 16px;
+    background: #08090d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-height: 550px;
+    min-height: 180px;
+    overflow: auto;
+    white-space: pre;
+    color: #ddd;
+    font: 12px/1.6 "JetBrains Mono", monospace;
+    tab-size: 2;
+}
+
+/* FULLSCREEN */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: #050507;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+}
+
+.modal.open {
+    display: flex;
+}
+
+.modalBar {
+    height: 60px;
+    flex: none;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0d0e13;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal iframe {
+    width: 100%;
+    flex: 1;
+    border: 0;
+    background: white;
+}
+
+/* TOAST */
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translate(-50%, 20px);
+    opacity: 0;
+    background: #181a21;
+    border: 1px solid #3a3c47;
+    padding: 11px 15px;
+    border-radius: 10px;
+    z-index: 200;
+    transition: .2s;
+    pointer-events: none;
+    font-size: 12px;
+    max-width: 90%;
+    text-align: center;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+@media(max-width: 1050px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 700px) {
+    .wrap {
+        padding: 10px;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+    .badge {
+        display: none;
+    }
+
+    .previewHead {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .previewActions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .previewArea {
+        min-height: 610px;
+    }
+
+    .previewDevice {
+        height: 580px;
+    }
+
+    .empty {
+        height: 580px;
+    }
+
+    .deviceTabs {
+        overflow-x: auto;
+        justify-content: flex-start;
+    }
+
+    .device {
+        white-space: nowrap;
+    }
+}
+
+@media(max-width: 500px) {
+    .row {
+        flex-direction: column;
+    }
+
+    .row .btn {
+        width: 100%;
+    }
+
+    .modalBar {
+        font-size: 11px;
+    }
+
+    .modalBar .btn {
+        padding: 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">⚡ Forge<span>AI</span></div>
+    <div class="badge">Professional Multi-File Website Generator</div>
+</header>
+
+<main class="wrap">
+
+<div class="grid">
+
+<!-- BUILDER PANEL -->
+
+<section class="panel">
+
+<h2>✨ Create Website</h2>
+
+<label>Gemini API Key</label>
+
+<div class="row">
+    <input id="apiKey" type="password" placeholder="Paste Gemini API key">
+    <button class="btn" id="save">Save</button>
+</div>
+
+<div id="apiStatus" class="small">No saved key.</div>
+
+<label>Website Requirements</label>
+
+<textarea id="prompt" placeholder="Create a premium luxury kitchen remodeling website for a company in Dallas, Texas.
+
+Use black, ivory and gold.
+
+Include:
+Hero
+Services
+About
+Projects
+Testimonials
+Process
+FAQ
+Quote CTA
+Contact
+Footer
+
+Make it look like a professional premium agency website."></textarea>
+
+<label>Gemini Model</label>
+
+<input id="model" value="gemini-3-flash-preview" placeholder="Gemini model ID">
+
+<button class="primary" id="generate">
+    ✨ Generate Website
+</button>
+
+<div id="status" class="status"></div>
+
+<div class="actions">
+    <button class="btn" id="copy">📋 Copy Project</button>
+    <button class="btn" id="download">💾 Download ZIP</button>
+    <button class="btn" id="regenerate">🔄 Regenerate</button>
+</div>
+
+<button class="btn" id="clear" style="width:100%;margin-top:9px">
+    Remove Saved API Key
+</button>
+
+<div class="small">
+    Generated files are maintained separately.<br>
+    ZIP contains HTML, CSS and JavaScript files.<br><br>
+    API keys saved in this browser are accessible to browser-side code. Use a secure backend for production.
+</div>
+
+</section>
+
+<!-- PREVIEW PANEL -->
+
+<section class="panel">
+
+<div class="previewHead">
+    <h2>Live Preview</h2>
+
+    <div class="previewActions">
+        <button class="btn" id="fullscreen">↗ Full Screen</button>
+        <button class="btn" id="newtab">↗ New Tab</button>
+    </div>
+</div>
+
+<div class="deviceTabs">
+    <button class="device active" data-width="100%">🖥 Desktop</button>
+    <button class="device" data-width="768px">▣ Tablet</button>
+    <button class="device" data-width="390px">📱 Mobile</button>
+</div>
+
+<div class="previewArea" id="previewArea">
+
+    <div class="previewDevice" id="previewDevice">
+
+        <div class="empty" id="empty">
+            <div class="emptyIcon">⚡</div>
+            <b>Your website will appear here</b>
+            <p>Describe your website and click Generate Website to begin.</p>
+        </div>
+
+        <iframe
+            id="preview"
+            sandbox="allow-scripts allow-forms allow-modals allow-popups">
+        </iframe>
+
+    </div>
+
+</div>
+
+</section>
+
+</div>
+
+<!-- GENERATED FILES -->
+
+<section class="panel code">
+
+<div class="codeHead">
+    <h2>📁 Generated Project Files</h2>
+    <span id="count" class="small">0 files</span>
+</div>
+
+<div class="fileTabs">
+    <button class="fileTab active" data-file="index.html">HTML</button>
+    <button class="fileTab" data-file="style.css">CSS</button>
+    <button class="fileTab" data-file="script.js">JavaScript</button>
+</div>
+
+<pre id="output">Generate your website to see the source code.</pre>
+
+</section>
+
+</main>
+
+<!-- FULLSCREEN -->
+
+<div class="modal" id="modal">
+
+    <div class="modalBar">
+        <b>⚡ ForgeAI — Full Preview</b>
+
+        <div style="display:flex;gap:7px">
+            <button class="btn" id="modalTab">New Tab</button>
+            <button class="btn" id="close">✕ Close</button>
+        </div>
+    </div>
+
+    <iframe
+        id="modalFrame"
+        sandbox="allow-scripts allow-forms allow-modals allow-popups">
+    </iframe>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* =========================
+   CONFIGURATION
+========================= */
+
+const KEY = "forgeai_api_key";
+
+let generatedFiles = {
+    "index.html": "",
+    "style.css": "",
+    "script.js": ""
+};
+
+let currentFile = "index.html";
+let lastPrompt = "";
+let isBuilding = false;
+
+const $ = id => document.getElementById(id);
+
+
+/* =========================
+   HELPERS
+========================= */
+
+function toast(message) {
+    const t = $("toast");
+    t.textContent = message;
+    t.classList.add("show");
+
+    clearTimeout(window.toastTimer);
+
+    window.toastTimer = setTimeout(() => {
+        t.classList.remove("show");
+    }, 2500);
+}
+
+function setStatus(message, type = "") {
+    const s = $("status");
+    s.textContent = message;
+    s.className = "status " + type;
+}
+
+function escapeHTML(text) {
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+
+
+/* =========================
+   API KEY MANAGEMENT
+========================= */
+
+function saveKey() {
+    const key = $("apiKey").value.trim();
+
+    if (!key) {
+        toast("Enter your Gemini API key.");
+        return;
+    }
+
+    try {
+        localStorage.setItem(KEY, key);
+        $("apiStatus").textContent = "Saved API key loaded.";
+        toast("API key saved.");
+    } catch (error) {
+        toast("Browser storage unavailable.");
+    }
+}
+
+function clearKey() {
+    localStorage.removeItem(KEY);
+    $("apiKey").value = "";
+    $("apiStatus").textContent = "API key removed.";
+    toast("API key removed.");
+}
+
+function getKey() {
+    return $("apiKey").value.trim() ||
+        localStorage.getItem(KEY) || "";
+}
+
+function loadKey() {
+    const key = localStorage.getItem(KEY);
+
+    if (key) {
+        $("apiKey").value = key;
+        $("apiStatus").textContent = "Saved API key loaded.";
+    }
+}
+
+
+/* =========================
+   AI SYSTEM PROMPT
+========================= */
+
+function buildPrompt(user) {
+
+return `
+You are FORGE AI, an elite professional website development engine.
+
+Build a complete, beautiful, responsive, premium website based on:
+
+${user}
+
+MANDATORY OUTPUT:
+
+Return exactly one valid JSON object with these three keys:
+
+{
+  "index.html": "Complete HTML source code",
+  "style.css": "Complete CSS source code",
+  "script.js": "Complete JavaScript source code"
+}
+
+Do not return Markdown or code fences.
+Do not explain anything outside JSON.
+Do not omit any file.
+Do not return empty strings.
+
+FILE 1: index.html
+
+- Complete valid HTML5 document.
+- Semantic HTML.
+- Proper SEO title and description.
+- Responsive viewport metadata.
+- Accessible navigation.
+- Correct heading hierarchy.
+- Link stylesheet using:
+  <link rel="stylesheet" href="style.css">
+- Load JavaScript using:
+  <script src="script.js" defer></script>
+- Do not put CSS inside style tags.
+- Do not put JavaScript inside script tags.
+- Use real section links.
+- Include all requested website sections.
+
+FILE 2: style.css
+
+- All website styles must be here.
+- Use a professional design system.
+- Modern typography and spacing.
+- Premium color palette.
+- Responsive desktop layouts.
+- Tablet breakpoints.
+- Mobile breakpoints.
+- Hover effects.
+- Smooth transitions.
+- Animations where appropriate.
+- Accessible color contrast.
+- Prevent horizontal overflow.
+- No inline styling requirements.
+
+FILE 3: script.js
+
+- All JavaScript must be here.
+- Functional mobile menu.
+- Working navigation interactions.
+- Working FAQ accordion if included.
+- Form validation.
+- Working modal interactions if included.
+- Tabs and sliders if included.
+- Event listeners.
+- Graceful error handling.
+- No inline JavaScript requirements.
+
+DESIGN:
+
+Create a premium agency-quality website.
+
+Use:
+- Strong visual hierarchy.
+- Beautiful hero section.
+- Professional imagery.
+- High-quality cards.
+- Consistent spacing.
+- Modern layouts.
+- Beautiful typography.
+- Clear calls to action.
+- Subtle animation.
+- Mobile-first responsiveness.
+
+FUNCTIONALITY:
+
+Every visible button must work.
+Every navigation link must work.
+No decorative dead buttons.
+No fake forms.
+No placeholder functions.
+No unfinished sections.
+No TODO comments.
+No missing JavaScript functions.
+
+CODE QUALITY:
+
+Use semantic HTML5.
+Use clean maintainable CSS.
+Use vanilla JavaScript.
+Avoid unnecessary dependencies.
+Use descriptive class names.
+Make code easy to maintain.
+
+FINAL VALIDATION:
+
+Before returning JSON, check:
+
+1. All three files exist.
+2. HTML is complete.
+3. HTML references style.css.
+4. HTML references script.js.
+5. CSS contains all website styling.
+6. JavaScript contains all interactions.
+7. Every selector matches actual HTML.
+8. Navigation links work.
+9. Mobile layout works.
+10. HTML tags are properly closed.
+
+Return ONLY valid JSON.
+`;
+}
+
+
+/* =========================
+   PARSE AI RESPONSE
+========================= */
+
+function parseGeneratedFiles(responseText) {
+
+    let text = String(responseText || "").trim();
+
+    text = text.replace(/^```json\s*/i, "");
+    text = text.replace(/^```\s*/i, "");
+    text = text.replace(/\s*```$/i, "");
+
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+
+    if (start === -1 || end === -1) {
+        throw new Error("AI did not return valid JSON.");
+    }
+
+    let files;
+
+    try {
+        files = JSON.parse(text.slice(start, end + 1));
+    } catch (error) {
+        throw new Error("Invalid JSON returned by Gemini. Try again.");
+    }
+
+    const required = [
+        "index.html",
+        "style.css",
+        "script.js"
+    ];
+
+    for (const name of required) {
+        if (
+            typeof files[name] !== "string" ||
+            !files[name].trim()
+        ) {
+            throw new Error("Missing or empty file: " + name);
+        }
+    }
+
+    const html = files["index.html"];
+
+    if (!/<!doctype\s+html/i.test(html)) {
+        throw new Error("Generated HTML is incomplete.");
+    }
+
+    if (!/<\/html>/i.test(html)) {
+        throw new Error("Missing closing HTML tag.");
+    }
+
+    if (!/href=["'](?:\.\/)?style\.css["']/i.test(html)) {
+        throw new Error("HTML is not linked to style.css.");
+    }
+
+    if (!/src=["'](?:\.\/)?script\.js["']/i.test(html)) {
+        throw new Error("HTML is not linked to script.js.");
+    }
+
+    return {
+        "index.html": html.trim(),
+        "style.css": files["style.css"].trim(),
+        "script.js": files["script.js"].trim()
+    };
+}
+
+
+/* =========================
+   PREVIEW ASSEMBLY
+========================= */
+
+function escapeStyle(css) {
+    return css.replace(/<\/style/gi, "<\\/style");
+}
+
+function escapeScript(js) {
+    return js.replace(/<\/script/gi, "<\\/script");
+}
+
+function createPreviewDocument(files) {
+
+    let html = files["index.html"];
+
+    const style = "<style>\n" +
+        escapeStyle(files["style.css"]) +
+        "\n</style>";
+
+    const script = "<script>\n" +
+        escapeScript(files["script.js"]) +
+        "\n<\/script>";
+
+    const cssLink =
+        /<link\b(?=[^>]*\bhref=["'](?:\.\/)?style\.css["'])[^>]*>/i;
+
+    const jsLink =
+        /<script\b(?=[^>]*\bsrc=["'](?:\.\/)?script\.js["'])[^>]*>\s*<\/script>/i;
+
+    if (!cssLink.test(html) || !jsLink.test(html)) {
+        throw new Error("Cannot assemble preview: missing CSS or JS link.");
+    }
+
+    html = html.replace(cssLink, style);
+    html = html.replace(jsLink, script);
+
+    return html;
+}
+
+
+/* =========================
+   FILE VIEWER
+========================= */
+
+function displayFile(name) {
+
+    currentFile = name;
+
+    document.querySelectorAll(".fileTab").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.file === name
+        );
+    });
+
+    const content = generatedFiles[name];
+
+    $("output").textContent = content ||
+        "This file has not been generated yet.";
+}
+
+function updateFileViewer() {
+
+    const total = Object.values(generatedFiles)
+        .reduce((sum, value) => sum + value.length, 0);
+
+    const count = Object.values(generatedFiles)
+        .filter(value => value.trim()).length;
+
+    $("count").textContent =
+        count + " files · " +
+        total.toLocaleString() + " characters";
+
+    displayFile(currentFile);
+}
+
+
+/* =========================
+   SHOW WEBSITE
+========================= */
+
+function showFiles(files) {
+
+    generatedFiles = files;
+
+    const previewHTML = createPreviewDocument(files);
+
+    $("empty").style.display = "none";
+    $("preview").style.display = "block";
+    $("preview").srcdoc = previewHTML;
+
+    updateFileViewer();
+}
+
+
+/* =========================
+   GENERATE WEBSITE
+========================= */
+
+async function generate() {
+
+    if (isBuilding) return;
+
+    const key = getKey();
+    const prompt = $("prompt").value.trim();
+    const model = $("model").value.trim();
+
+    if (!key) {
+        toast("Enter your Gemini API key.");
+        return;
+    }
+
+    if (!prompt) {
+        toast("Describe your website first.");
+        return;
+    }
+
+    if (!model) {
+        toast("Enter a Gemini model ID.");
+        return;
+    }
+
+    lastPrompt = prompt;
+    isBuilding = true;
+
+    const btn = $("generate");
+
+    btn.disabled = true;
+    btn.textContent = "🤖 Building Project...";
+
+    setStatus("FORGE AI is generating HTML, CSS and JavaScript...");
+
+    try {
+
+        const url =
+            "https://generativelanguage.googleapis.com/v1beta/models/" +
+            encodeURIComponent(model) +
+            ":generateContent?key=" +
+            encodeURIComponent(key);
+
+        const response = await fetch(url, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            {
+                                text: buildPrompt(prompt)
+                            }
+                        ]
+                    }
+                ],
+
+                generationConfig: {
+                    temperature: 0.65,
+                    responseMimeType: "application/json"
+                }
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data?.error?.message ||
+                "Gemini API request failed."
+            );
+        }
+
+        const responseText =
+            data?.candidates?.[0]?.content?.parts
+                ?.map(part => part.text || "")
+                .join("");
+
+        if (!responseText) {
+            const reason = data?.candidates?.[0]?.finishReason;
+            throw new Error(
+                reason
+                    ? "Gemini returned no complete response: " + reason
+                    : "Gemini returned no website."
+            );
+        }
+
+        const files = parseGeneratedFiles(responseText);
+
+        showFiles(files);
+
+        setStatus(
+            "Website generated: HTML, CSS and JavaScript ready.",
+            "ok"
+        );
+
+        toast("Complete website generated!");
+
+    } catch (error) {
+
+        console.error(error);
+
+        setStatus("Generation failed: " + error.message, "err");
+
+        toast("Generation failed. Check the error.");
+
+    } finally {
+
+        isBuilding = false;
+
+        btn.disabled = false;
+        btn.textContent = "✨ Generate Website";
+
+    }
+}
+
+
+/* =========================
+   COPY PROJECT
+========================= */
+
+async function copyProject() {
+
+    if (!generatedFiles["index.html"]) {
+        toast("Generate a website first.");
+        return;
+    }
+
+    const text = Object.entries(generatedFiles)
+        .map(([name, content]) =>
+            "========== " + name + " ==========\n\n" + content
+        )
+        .join("\n\n");
+
+    try {
+
+        await navigator.clipboard.writeText(text);
+
+        toast("All three files copied!");
+
+    } catch (error) {
+
+        toast("Clipboard unavailable. Try downloading the ZIP.");
+
+    }
+}
+
+
+/* =========================
+   DOWNLOAD ZIP
+========================= */
+
+async function downloadProject() {
+
+    if (!generatedFiles["index.html"]) {
+        toast("Generate a website first.");
+        return;
+    }
+
+    if (typeof JSZip === "undefined") {
+        toast("ZIP library unavailable. Check internet connection.");
+        return;
+    }
+
+    try {
+
+        const zip = new JSZip();
+
+        zip.file(
+            "index.html",
+            generatedFiles["index.html"]
+        );
+
+        zip.file(
+            "style.css",
+            generatedFiles["style.css"]
+        );
+
+        zip.file(
+            "script.js",
+            generatedFiles["script.js"]
+        );
+
+        const assetsFolder = zip.folder("assets");
+
+        assetsFolder.file(
+            "README.txt",
+            "Place your website images, icons and other assets in this folder. Update the image paths in index.html or CSS accordingly."
+        );
+
+        const blob = await zip.generateAsync({
+            type: "blob"
+        });
+
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+
+        a.href = url;
+        a.download = "forgeai-website.zip";
+
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 3000);
+
+        toast("Complete website ZIP downloaded!");
+
+    } catch (error) {
+
+        console.error(error);
+
+        toast("ZIP generation failed.");
+
+    }
+}
+
+
+/* =========================
+   PREVIEW NEW TAB
+========================= */
+
+function openNewTab() {
+
+    if (!generatedFiles["index.html"]) {
+        toast("Generate a website first.");
+        return;
+    }
+
+    try {
+
+        const html = createPreviewDocument(generatedFiles);
+
+        const blob = new Blob(
+            [html],
+            { type: "text/html" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const win = window.open(url, "_blank");
+
+        if (!win) {
+            URL.revokeObjectURL(url);
+            toast("Allow popups and try again.");
+            return;
+        }
+
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 60000);
+
+    } catch (error) {
+
+        toast("Preview could not be opened.");
+
+    }
+}
+
+
+/* =========================
+   FULLSCREEN
+========================= */
+
+function openFullscreen() {
+
+    if (!generatedFiles["index.html"]) {
+        toast("Generate a website first.");
+        return;
+    }
+
+    try {
+
+        $("modalFrame").srcdoc =
+            createPreviewDocument(generatedFiles);
+
+        $("modal").classList.add("open");
+
+        document.body.style.overflow = "hidden";
+
+    } catch (error) {
+
+        toast(error.message);
+
+    }
+}
+
+function closeFullscreen() {
+
+    $("modal").classList.remove("open");
+    $("modalFrame").srcdoc = "";
+
+    document.body.style.overflow = "";
+}
+
+
+/* =========================
+   DEVICE SWITCHER
+========================= */
+
+document.querySelectorAll(".device").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.querySelectorAll(".device").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        $("previewDevice").style.width =
+            button.dataset.width;
+
+    });
+
+});
+
+
+/* =========================
+   FILE SWITCHER
+========================= */
+
+document.querySelectorAll(".fileTab").forEach(button => {
+
+    button.addEventListener("click", () => {
+        displayFile(button.dataset.file);
+    });
+
+});
+
+
+/* =========================
+   EVENTS
+========================= */
+
+$("save").addEventListener("click", saveKey);
+
+$("clear").addEventListener("click", clearKey);
+
+$("generate").addEventListener("click", generate);
+
+$("copy").addEventListener("click", copyProject);
+
+$("download").addEventListener("click", downloadProject);
+
+$("regenerate").addEventListener("click", () => {
+
+    if (!lastPrompt) {
+        toast("Generate a website first.");
+        return;
+    }
+
+    $("prompt").value = lastPrompt;
+
+    generate();
+
+});
+
+$("fullscreen").addEventListener("click", openFullscreen);
+
+$("newtab").addEventListener("click", openNewTab);
+
+$("modalTab").addEventListener("click", openNewTab);
+
+$("close").addEventListener("click", closeFullscreen);
+
+
+/* ESCAPE KEY */
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+        closeFullscreen();
+    }
+
+});
+
+
+/* CTRL + ENTER */
+
+$("prompt").addEventListener("keydown", event => {
+
+    if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key === "Enter"
+    ) {
+        generate();
+    }
+
+});
+
+
+/* =========================
+   INITIALIZE
+========================= */
+
+loadKey();
+
+console.log("FORGE AI Multi-File Website Builder initialized.");
+
+</script>
+
+</body>
+</html>
